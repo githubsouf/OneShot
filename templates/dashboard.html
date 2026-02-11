@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneShot Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1 class="dashboard-title">OneShot Control Dashboard</h1>
+            <div class="dashboard-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Events</span>
+                    <span id="totalEvents" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Last Update</span>
+                    <span id="lastUpdate" class="stat-value">--</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Event Feed -->
+        <main class="dashboard-main">
+            <div class="events-header">
+                <h2>Event Feed</h2>
+                <button id="clearBtn" class="clear-btn">Clear Events</button>
+            </div>
+            <div id="eventsContainer" class="events-container">
+                <div class="empty-state">
+                    <p>Waiting for events from mobile device...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

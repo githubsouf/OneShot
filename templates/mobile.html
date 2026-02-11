@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>OneShot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="mobile-body">
+    <div class="mobile-container">
+        <!-- Header -->
+        <header class="mobile-header">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="OneShot Logo" class="logo-img" onerror="this.style.display='none'">
+            <h1 class="mobile-title">OneShot</h1>
+            <p class="mobile-subtitle">Sunscreen Dispenser</p>
+        </header>
+
+        <!-- Status Banner -->
+        <div id="statusBanner" class="status-banner status-banner-hidden">
+            <span id="statusText">Ready</span>
+        </div>
+
+        <!-- Main Content -->
+        <main class="mobile-main">
+            <!-- Cream Selection -->
+            <section class="cream-selection">
+                <h2 class="section-title">Select Sunscreen</h2>
+                <div class="cream-options">
+                    <button class="cream-card" data-cream="SPF30">
+                        <div class="cream-label">SPF 30</div>
+                        <div class="cream-desc">Standard Protection</div>
+                    </button>
+                    <button class="cream-card" data-cream="SPF50">
+                        <div class="cream-label">SPF 50</div>
+                        <div class="cream-desc">High Protection</div>
+                    </button>
+                    <button class="cream-card" data-cream="Kids SPF50">
+                        <div class="cream-label">Kids SPF 50</div>
+                        <div class="cream-desc">Gentle Formula</div>
+                    </button>
+                </div>
+                <div id="selectedCream" class="selected-indicator">
+                    <span id="selectedText">No selection</span>
+                </div>
+            </section>
+
+            <!-- Payment Section -->
+            <section id="paymentSection" class="payment-section hidden">
+                <div class="payment-card">
+                    <div class="payment-header">
+                        <h3 class="payment-title">Payment</h3>
+                        <div class="payment-amount">€10.00</div>
+                    </div>
+                    <div class="payment-details">
+                        <div class="payment-item">
+                            <span class="payment-label">Product:</span>
+                            <span id="paymentCream" class="payment-value">-</span>
+                        </div>
+                        <div class="payment-item">
+                            <span class="payment-label">Amount:</span>
+                            <span class="payment-value">€10.00</span>
+                        </div>
+                    </div>
+                    <button id="payBtn" class="action-btn action-btn-pay">
+                        Pay €10.00
+                    </button>
+                </div>
+            </section>
+
+            <!-- Usage Display Section -->
+            <section id="usageSection" class="usage-section hidden">
+                <div class="usage-card">
+                    <div class="usage-header">
+                        <h3 class="usage-title">Dispensing</h3>
+                        <div class="usage-status" id="usageStatus">Ready</div>
+                    </div>
+                    <div class="usage-stats">
+                        <div class="usage-stat">
+                            <div class="usage-stat-label">Volume</div>
+                            <div class="usage-stat-value" id="usageVolume">0.0 ml</div>
+                        </div>
+                        <div class="usage-stat">
+                            <div class="usage-stat-label">Weight</div>
+                            <div class="usage-stat-value" id="usageWeight">0.0 g</div>
+                        </div>
+                    </div>
+                    <div class="usage-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-label">
+                            <span id="progressText">€0.00 / €10.00</span>
+                        </div>
+                    </div>
+                    <button id="endBtn" class="action-btn action-btn-end">
+                        End Session
+                    </button>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <section class="action-buttons">
+                <button id="doneBtn" class="action-btn action-btn-secondary hidden" disabled>
+                    Done
+                </button>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mobile-footer">
+            <div class="connection-status">
+                <span id="connectionDot" class="connection-dot"></span>
+                <span id="connectionText">Connected</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- NFC Payment Modal -->
+    <div id="nfcModal" class="modal-overlay hidden">
+        <div class="modal-content nfc-modal">
+            <div class="nfc-container">
+                <div class="nfc-icon-wrapper">
+                    <svg class="nfc-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="10" y="10" width="80" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
+                        <circle cx="30" cy="30" r="8" fill="currentColor"/>
+                        <circle cx="70" cy="30" r="8" fill="currentColor"/>
+                        <path d="M 30 38 Q 50 50 70 38" stroke="currentColor" stroke-width="3" fill="none"/>
+                        <rect x="20" y="55" width="60" height="25" rx="4" fill="currentColor" opacity="0.3"/>
+                    </svg>
+                </div>
+                <h2 class="nfc-title">Waiting for Payment</h2>
+                <p class="nfc-subtitle">Bring your card close to the phone</p>
+                <div class="nfc-pulse"></div>
+                <button id="mimicCardBtn" class="action-btn action-btn-mimic">
+                    Mimic Credit Card Behavior
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Confirmation Modal -->
+    <div id="paymentConfirmModal" class="modal-overlay hidden">
+        <div class="modal-content confirm-modal">
+            <div class="confirm-container">
+                <div class="checkmark-wrapper">
+                    <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                        <circle class="checkmark-circle" cx="50" cy="50" r="45" fill="none" stroke="#28A745" stroke-width="4"/>
+                        <path class="checkmark-check" fill="none" stroke="#28A745" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M 30 50 L 45 65 L 70 35"/>
+                    </svg>
+                </div>
+                <h2 class="confirm-title">Payment Approved</h2>
+                <p class="confirm-subtitle">You can now dispense sunscreen</p>
+                <button id="confirmOkBtn" class="action-btn action-btn-primary">
+                    Start Dispensing
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Summary Modal -->
+    <div id="summaryModal" class="modal-overlay hidden">
+        <div class="modal-content summary-modal">
+            <div class="summary-container">
+                <div class="summary-header">
+                    <h2 class="summary-title">Session Complete</h2>
+                </div>
+                <div class="summary-content">
+                    <div class="summary-item">
+                        <span class="summary-label">Product:</span>
+                        <span class="summary-value" id="summaryProduct">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Volume Used:</span>
+                        <span class="summary-value" id="summaryVolume">0.0 ml</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Weight Used:</span>
+                        <span class="summary-value" id="summaryWeight">0.0 g</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-item summary-item-total">
+                        <span class="summary-label">Amount Consumed:</span>
+                        <span class="summary-value" id="summaryConsumed">€0.00</span>
+                    </div>
+                    <div class="summary-item summary-item-refund">
+                        <span class="summary-label">Refund:</span>
+                        <span class="summary-value summary-refund" id="summaryRefund">€10.00</span>
+                    </div>
+                </div>
+                <button id="summaryOkBtn" class="action-btn action-btn-primary">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='mobile.js') }}"></script>
+</body>
+</html>
